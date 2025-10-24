@@ -1,0 +1,130 @@
+﻿@model CollegeManagementSystem.Models.Student
+
+@{
+    ViewData["Title"] = "Student Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="display-5 mb-0">Student Details</h1>
+    <a asp-action="Edit" asp-route-id="@Model.StudentID" class="btn btn-primary btn-lg">
+        <i class="bi bi-pencil-square"></i> Edit
+    </a>
+</div>
+
+<!-- Row 1: Student Info & New Enrollment -->
+<div class="row g-4">
+
+    <!-- Column 1: Student Details -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary bg-gradient text-white py-3">
+                <h4 class="mb-0"><i class="bi bi-person-fill"></i> @Model.FullName</h4>
+            </div>
+            <div class="card-body p-4">
+                <dl class="row g-3">
+                    <dt class="col-sm-4 fs-5 text-muted">
+                        @Html.DisplayNameFor(model => model.LastName)
+                    </dt>
+                    <dd class="col-sm-8 fs-5">
+                        @Html.DisplayFor(model => model.LastName)
+                    </dd>
+
+                    <dt class="col-sm-4 fs-5 text-muted">
+                        @Html.DisplayNameFor(model => model.FirstMidName)
+                    </dt>
+                    <dd class="col-sm-8 fs-5">
+                        @Html.DisplayFor(model => model.FirstMidName)
+                    </dd>
+
+                    <dt class="col-sm-4 fs-5 text-muted">
+                        @Html.DisplayNameFor(model => model.EnrollmentDate)
+                    </dt>
+                    <dd class="col-sm-8 fs-5">
+                        @Html.DisplayFor(model => model.EnrollmentDate)
+                    </dd>
+
+                    <!-- This is the "Joined" data -->
+                    <dt class="col-sm-4 fs-5 text-muted">
+                        @Html.DisplayNameFor(model => model.Department)
+                    </dt>
+                    <dd class="col-sm-8 fs-5">
+                        @Html.DisplayFor(model => model.Department.Name)
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Column 2: Enroll in New Course -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success bg-gradient text-white py-3">
+                <h4 class="mb-0"><i class="bi bi-plus-circle-fill"></i> Enroll in New Course</h4>
+            </div>
+            <div class="card-body p-4">
+                <!-- This form posts to the "Enroll" action in StudentsController -->
+                <form asp-action="Enroll" method="post">
+                    <!-- Pass the StudentID as a hidden field -->
+                    <input type="hidden" name="studentId" value="@Model.StudentID" />
+
+                    <div class="mb-3">
+                        <label for="courseId" class="form-label fs-5">Available Courses:</label>
+                        <!-- This dropdown is populated from ViewData -->
+                        <select name="courseId" asp-items="@(ViewData["CoursesToEnroll"] as SelectList)" class="form-select form-select-lg">
+                            <option value="">-- Select a Course --</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="bi bi-check-circle"></i> Enroll
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Current Enrollments -->
+<div class="card shadow-sm mt-4">
+    <div class="card-header py-3">
+        <h4 class="mb-0"><i class="bi bi-card-list"></i> Current Enrollments</h4>
+    </div>
+    <div class="card-body p-4">
+        @if (!Model.Enrollments.Any())
+        {
+            <div class="alert alert-info" role="alert">
+                This student is not yet enrolled in any courses.
+            </div>
+        }
+        else
+        {
+            <table class="table table-hover align-middle fs-5">
+                <thead class="table-light">
+                    <tr>
+                        <th>Course Title</th>
+                        <th>Course ID</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Loop over the student's enrollments -->
+                    @foreach (var item in Model.Enrollments)
+                    {
+                        <tr>
+                            <!-- Display the joined Course Subject's Title -->
+                            <td>@Html.DisplayFor(modelItem => item.Course.Subject.Title)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Course.CourseID)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Grade)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+        <i class="bi bi-arrow-left"></i> Back to List
+    </a>
+</div>
+

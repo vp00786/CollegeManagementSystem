@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CollegeManagementSystem</title>
+    <!-- Links to Bootstrap CSS (already in your project) -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- --- ADDED BOOTSTRAP ICONS --- -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- --- END OF ADDON --- -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CollegeManagementSystem.styles.css" asp-append-version="true" />
+    <!-- Added custom styles -->
+    <style>
+        :root {
+            --primary-color: #005a9e; /* A nice college blue */
+            --secondary-color: #f0f8ff; /* A very light blue */
+            --shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            --shadow-md: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            background-color: #f0f4f8; /* Lighter, slightly blue background */
+        }
+
+        /* --- UPDATED NAVBAR STYLE --- */
+        .navbar-custom {
+            background: linear-gradient(90deg, var(--primary-color), #004174); /* Blue gradient */
+            box-shadow: var(--shadow-md);
+        }
+
+            .navbar-custom .navbar-brand {
+                font-weight: 600;
+            }
+
+            .navbar-custom .nav-link {
+                color: rgba(255, 255, 255, 0.85);
+                padding: 0.5rem 1rem;
+                border-radius: 0.25rem;
+                transition: all 0.2s ease-in-out;
+            }
+
+                .navbar-custom .nav-link:hover,
+                .navbar-custom .nav-link.active {
+                    color: #ffffff;
+                    background-color: rgba(255, 255, 255, 0.1);
+                }
+
+        /* --- UPDATED MAIN CONTENT STYLE --- */
+        .main-content {
+            background-color: #ffffff;
+            border-radius: 0.75rem; /* Softer corners */
+            padding: 2.5rem; /* More spacing */
+            box-shadow: var(--shadow-md);
+            margin-top: -30px; /* Pull content up to overlap bottom of navbar */
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- UPDATED FOOTER STYLE --- */
+        .footer-custom {
+            padding: 2rem 0;
+            font-size: 0.9rem;
+            background-color: #e9ecef; /* Light grey footer */
+            margin-top: 3rem;
+            border-top: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <!-- --- UPDATED NAVBAR CLASS --- -->
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark border-bottom mb-3 py-3 navbar-custom">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-mortarboard-fill"></i> <!-- Added an icon -->
+                    College Management
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Students" asp-action="Index">Students</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Faculties" asp-action="Index">Faculty</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Departments" asp-action="Index">Departments</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Courses" asp-action="Index">Courses</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Subjects" asp-action="Index">Subjects</a>
+                        </li>
+                        <!-- --- THIS IS THE NEW LINK YOU REQUESTED --- -->
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Exams" asp-action="Index">Exams</a>
+                        </li>
+                        <!-- --- END OF NEW LINK --- -->
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Updated main content container -->
+    <div class="container">
+        <main role="main" class="pb-3 main-content">
+            @RenderBody() <!-- This is where your page content (like Index.cshtml) goes -->
+        </main>
+    </div>
+
+    <!-- --- UPDATED FOOTER CLASS --- -->
+    <footer class="footer-custom border-top text-muted">
+        <div class="container text-center">
+            &copy; 2025 - College Management System
+        </div>
+    </footer>
+
+    <!-- Script files (already in your project) -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

@@ -1,0 +1,53 @@
+﻿@model CollegeManagementSystem.Models.Subject
+
+@{
+    ViewData["Title"] = "Create Subject";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card shadow border-0 mt-4">
+    <div class="card-header bg-gradient-primary bg-opacity-75 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white mb-0"><i class="bi bi-lightbulb me-2"></i> Create Subject</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="Create" class="row g-3">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="col-md-6">
+                <label asp-for="Title" class="form-label fw-bold"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <!-- --- THIS IS THE NEW DROPDOWN --- -->
+            <div class="col-md-6">
+                <label asp-for="DepartmentID" class="form-label fw-bold">Department</label>
+                <select asp-for="DepartmentID" class="form-select" asp-items="@(ViewData["DepartmentID"] as SelectList)">
+                    <option value="">-- Select Department --</option>
+                </select>
+                <span asp-validation-for="DepartmentID" class="text-danger"></span>
+            </div>
+            <!-- --- END OF NEW DROPDOWN --- -->
+
+            <div class="col-12 text-end pt-3">
+                <button type="submit" class="btn btn-primary w-25">
+                    <i class="bi bi-plus-circle me-1"></i> Create
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary w-25 ms-2">
+                    <i class="bi bi-arrow-left-circle me-1"></i> Back to List
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+

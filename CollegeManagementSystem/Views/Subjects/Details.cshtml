@@ -1,0 +1,32 @@
+﻿@model CollegeManagementSystem.Models.Subject
+
+@{
+    ViewData["Title"] = "Subject Details";
+}
+
+<h1 class="display-5 mb-4">Subject Details</h1>
+
+<div class="card shadow-sm">
+    <div class="card-header text-white" style="background-color: var(--primary-color);">
+        <h4 class="mb-0"><i class="bi bi-journal-text"></i> @Model.Title</h4>
+    </div>
+    <div class="card-body p-4">
+        <dl class="row g-3">
+            <dt class="col-sm-3 fs-5 text-muted">
+                <i class="bi bi-card-heading text-muted me-2"></i>
+                @Html.DisplayNameFor(model => model.Title)
+            </dt>
+            <dd class="col-sm-9 fs-5">
+                @Html.DisplayFor(model => model.Title)
+            </dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-light p-3">
+        <a asp-action="Edit" asp-route-id="@Model.SubjectID" class="btn btn-primary btn-lg me-2">
+            <i class="bi bi-pencil-square"></i> Edit
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-list-task"></i> Back to List
+        </a>
+    </div>
+</div>

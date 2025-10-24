@@ -1,0 +1,61 @@
+﻿@model CollegeManagementSystem.Models.Exam
+
+@{
+    ViewData["Title"] = "Delete Exam";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card shadow border-0 mt-4">
+    <div class="card-header bg-gradient-danger bg-opacity-75 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white mb-0">Delete Exam</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <h3 class_="text-danger">Are you sure you want to delete this?</h3>
+        <hr />
+        <dl class="row">
+            <dt class="col-sm-3 text-muted">
+                <i class="bi bi-card-heading me-2"></i> @Html.DisplayNameFor(model => model.Title)
+            </dt>
+            <dd class="col-sm-9">
+                @Html.DisplayFor(model => model.Title)
+            </dd>
+
+            <!-- Corrected Join Display -->
+            <dt class="col-sm-3 text-muted">
+                <i class="bi bi-book me-2"></i> @Html.DisplayNameFor(model => model.Course.Subject)
+            </dt>
+            <dd class="col-sm-9">
+                @Html.DisplayFor(model => model.Course.Subject.Title)
+            </dd>
+
+            <dt class="col-sm-3 text-muted">
+                <i class="bi bi-calendar-event me-2"></i> @Html.DisplayNameFor(model => model.ExamDate)
+            </dt>
+            <dd class="col-sm-9">
+                @Html.DisplayFor(model => model.ExamDate)
+            </dd>
+
+            <dt class="col-sm-3 text-muted">
+                <i class="bi bi-clipboard-check me-2"></i> @Html.DisplayNameFor(model => model.MaxScore)
+            </dt>
+            <dd class="col-sm-9">
+                @Html.DisplayFor(model => model.MaxScore)
+            </dd>
+        </dl>
+
+        <form asp-action="Delete" class="pt-3">
+            <input type="hidden" asp-for="ExamID" />
+            <button type="submit" class="btn btn-danger me-2">
+                <i class="bi bi-trash-fill me-1"></i> Delete
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left-short me-1"></i> Back to List
+            </a>
+        </form>
+    </div>
+</div>
+

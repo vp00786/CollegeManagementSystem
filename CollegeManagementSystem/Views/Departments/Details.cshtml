@@ -1,0 +1,57 @@
+﻿@model CollegeManagementSystem.Models.Department
+
+@{
+    ViewData["Title"] = "Department Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card shadow border-0 mt-4">
+    <div class="card-header bg-gradient-primary bg-opacity-75 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white mb-0">Department Details</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <div class="row">
+            <div class="col-12 col-lg-8">
+                <dl class="row">
+                    <dt class="col-sm-4">
+                        @Html.DisplayNameFor(model => model.Name)
+                    </dt>
+                    <dd class="col-sm-8">
+                        @Html.DisplayFor(model => model.Name)
+                    </dd>
+
+                    <dt class="col-sm-4">
+                        @Html.DisplayNameFor(model => model.StartDate)
+                    </dt>
+                    <dd class="col-sm-8">
+                        @Html.DisplayFor(model => model.StartDate)
+                    </dd>
+
+                    <!-- Corrected Join Display -->
+                    <dt class="col-sm-4">
+                        Administrator
+                    </dt>
+                    <dd class="col-sm-8">
+                        @Html.DisplayFor(model => model.Administrator.FullName)
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="row pt-3">
+            <div class="col-12">
+                <a asp-action="Edit" asp-route-id="@Model?.DepartmentID" class="btn btn-primary me-2">
+                    <i class="bi bi-pencil-square me-1"></i> Edit
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left-short me-1"></i> Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+

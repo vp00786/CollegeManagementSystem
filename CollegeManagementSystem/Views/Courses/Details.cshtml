@@ -1,0 +1,103 @@
+﻿@model CollegeManagementSystem.Models.Course
+
+@{
+    ViewData["Title"] = "Course Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row">
+    <!-- Course Details Card -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow border-0 h-100">
+            <div class="card-header bg-gradient-primary bg-opacity-75 py-3">
+                <h2 class="text-white mb-0">
+                    <i class="bi bi-book-fill me-2"></i> Course Details
+                </h2>
+            </div>
+            <div class="card-body p-4">
+                <dl class="row">
+                    <dt class="col-sm-4"><i class="bi bi-journal-code me-2 text-primary-emphasis"></i>Title</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.Title)</dd>
+
+                    <dt class="col-sm-4"><i class="bi bi-star-fill me-2 text-primary-emphasis"></i>Credits</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.Credits)</dd>
+
+                    <dt class="col-sm-4"><i class="bi bi-building me-2 text-primary-emphasis"></i>Department</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.Department.Name)</dd>
+
+                    <dt class="col-sm-4"><i class="bi bi-lightbulb me-2 text-primary-emphasis"></i>Subject</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.Subject.Title)</dd>
+                </dl>
+            </div>
+            <div class="card-footer bg-light p-3 text-end">
+                <a asp-action="Edit" asp-route-id="@Model.CourseID" class="btn btn-outline-primary">
+                    <i class="bi bi-pencil-square me-1"></i> Edit
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary ms-2">
+                    <i class="bi bi-arrow-left-circle me-1"></i> Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column for Forms -->
+    <div class="col-lg-6">
+        <!-- Assigned Faculty Card -->
+        <div class="card shadow border-0 mb-4">
+            <div class="card-header bg-gradient-secondary bg-opacity-75 py-3">
+                <h4 class="text-white mb-0">
+                    <i class="bi bi-people-fill me-2"></i> Assigned Faculty
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                @if (Model.Faculty != null && Model.Faculty.Any())
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var assignment in Model.Faculty)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                @assignment.Faculty.FullName
+                                <!-- We could add a "Remove" button here later -->
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">No faculty are currently assigned to this course.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Assign New Faculty Card -->
+        <div class="card shadow border-0">
+            <div class="card-header bg-gradient-success bg-opacity-75 py-3">
+                <h4 class="text-white mb-0">
+                    <i class="bi bi-person-plus-fill me-2"></i> Assign New Faculty
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="AssignFaculty">
+                    <!-- Security token -->
+                    @Html.AntiForgeryToken()
+
+                    <!-- Hidden field to pass the CourseID -->
+                    <input type="hidden" name="courseId" value="@Model.CourseID" />
+
+                    <div class="mb-3">
+                        <label for="facultyId" class="form-label fw-bold">Select Faculty:</label>
+                        <select name="facultyId" class="form-select" asp-items="@(ViewData["FacultyToAssign"] as SelectList)">
+                            <option value="0">-- Select Faculty --</option>
+                        </select>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle me-1"></i> Assign
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

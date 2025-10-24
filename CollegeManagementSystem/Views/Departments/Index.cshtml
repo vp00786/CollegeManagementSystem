@@ -1,0 +1,74 @@
+﻿@model IEnumerable<CollegeManagementSystem.Models.Department>
+
+@{
+    ViewData["Title"] = "Departments";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card shadow border-0 mt-4">
+    <div class="card-header bg-gradient-primary bg-opacity-75 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white mb-0">Departments</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <div class="row pb-3">
+            <div class="col-12 text-end">
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i> Create New
+                </a>
+            </div>
+        </div>
+
+        <table class="table table-bordered table-striped" style="width:100%">
+            <thead>
+                <tr>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Name)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.StartDate)
+                    </th>
+                    <th>
+                        Administrator
+                    </th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td width="30%">
+                            @Html.DisplayFor(modelItem => item.Name)
+                        </td>
+                        <td width="25%">
+                            @Html.DisplayFor(modelItem => item.StartDate)
+                        </td>
+                        <!-- Corrected Join Display -->
+                        <td width="25%">
+                            @Html.DisplayFor(modelItem => item.Administrator.FullName)
+                        </td>
+                        <td width="20%">
+                            <div class="w-100 btn-group" role="group">
+                                <a asp-action="Edit" asp-route-id="@item.DepartmentID" class="btn btn-outline-primary mx-1">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                                <a asp-action="Details" asp-route-id="@item.DepartmentID" class="btn btn-outline-info mx-1">
+                                    <i class="bi bi-eye"></i> Details
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.DepartmentID" class="btn btn-outline-danger mx-1">
+                                    <i class="bi bi-trash-fill"></i> Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
