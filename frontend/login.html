@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Portal Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+    <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-sm">
+        <h1 class="text-2xl font-bold mb-6 text-center text-indigo-600">College Portal Login</h1>
+        
+        <form id="login-form" class="space-y-6">
+            <div>
+                <label for="role" class="block text-sm font-medium text-gray-700">Login as</label>
+                <select id="role" name="role" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="student">Student</option>
+                    <option value="faculty">Faculty</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="id" class="block text-sm font-medium text-gray-700">Your ID</label>
+                <input type="number" id="id" name="id" required placeholder="e.g., 1001" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                <input type="password" id="password" name="password" required placeholder="e.g., student123" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <div>
+                <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Login
+                </button>
+            </div>
+        </form>
+
+        <div id="login-message" class="mt-4 text-center text-sm text-red-600"></div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('login-form');
+        const loginMessage = document.getElementById('login-message');
+        const API_URL = 'http://localhost:3000/api';
+
+        // On page load, clear any old session
+        localStorage.clear();
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginMessage.textContent = '';
+
+            const formData = new FormData(loginForm);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'Login failed');
+                }
+
+                // --- LOGIN SUCCESS ---
+                // Save user info to browser's local storage
+                localStorage.setItem('collegeUser', JSON.stringify({
+                    id: result.id,
+                    role: result.role,
+                    name: result.name
+                }));
+
+                // Redirect to the correct dashboard
+                if (result.role === 'faculty') {
+                    window.location.href = 'index.html'; // Go to Admin Dashboard
+                } else if (result.role === 'student') {
+                    window.location.href = 'my_grades.html'; // Go to Student Dashboard
+                }
+
+            } catch (error) {
+                console.error('Login error:', error);
+                loginMessage.textContent = error.message;
+            }
+        });
+    </script>
+</body>
+</html>
+

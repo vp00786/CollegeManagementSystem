@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Portal - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden { display: none; }
+        .nav-active { background-color: #4f46e5; color: white; }
+        .nav-inactive { color: white; opacity: 0.8; }
+        .nav-inactive:hover { opacity: 1; background-color: #374151; }
+        
+        /* Styles for the new View Modal */
+        .detail-label { font-weight: 600; color: #4b5563; /* gray-600 */ }
+        .detail-value { color: #1f2937; /* gray-900 */ }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Security Check -->
+    <script>
+        const user = JSON.parse(localStorage.getItem('collegeUser'));
+        if (!user || user.role !== 'faculty') {
+            console.warn('Access Denied. Not a faculty member. Redirecting to login.');
+            window.location.href = 'login.html';
+        }
+    </script>
+
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-800 text-white p-6 shadow-lg flex flex-col">
+            <h1 class="text-2xl font-bold mb-4 text-indigo-400">Admin Portal</h1>
+            <div id="user-info" class="mb-8 text-sm text-gray-300">
+                <!-- Username will be inserted by JS -->
+            </div>
+            <nav class="flex-1">
+                <ul class="space-y-4">
+                    <li><button id="nav-students" class="w-full text-left py-2 px-4 rounded-lg nav-active">Students</button></li>
+                    <li><button id="nav-faculty" class="w-full text-left py-2 px-4 rounded-lg nav-inactive">Faculty</button></li>
+                    <li><button id="nav-courses" class="w-full text-left py-2 px-4 rounded-lg nav-inactive">Courses</button></li>
+                    <li><button id="nav-departments" class="w-full text-left py-2 px-4 rounded-lg nav-inactive">Departments</button></li>
+                    <li><button id="nav-subjects" class="w-full text-left py-2 px-4 rounded-lg nav-inactive">Subjects</button></li>
+                    <li><button id="nav-examslist" class="w-full text-left py-2 px-4 rounded-lg nav-inactive">Exams List</button></li>
+                    <li><button id="nav-examresults" class="w-full text-left py-2 px-4 rounded-lg nav-inactive">Exam Results</button></li>
+                </ul>
+            </nav>
+            <button id="logout-button" class="w-full text-left py-2 px-4 rounded-lg text-red-400 hover:bg-red-700 hover:text-white">
+                Logout
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-10 overflow-auto">
+            <div id="status-message" class="mb-4 hidden p-4 rounded-md"></div>
+
+            <!-- Student Section -->
+            <section id="students-section">
+                <!-- Add Student Form... -->
+                <div id="add-student-form" class="bg-white p-8 rounded-lg shadow-md max-w-lg mb-8">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-6">Add New Student</h3>
+                    <form id="student-form" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="FirstName" class="block text-sm font-medium text-gray-700">First Name</label>
+                                <input type="text" id="FirstName" name="FirstName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                            </div>
+                            <div>
+                                <label for="LastName" class="block text-sm font-medium text-gray-700">Last Name</label>
+                                <input type="text" id="LastName" name="LastName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="Email" class="block text-sm font-medium text-gray-700">Email</label>
+                            <input type="email" id="Email" name="Email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="PhoneNumber" class="block text-sm font-medium text-gray-700">Phone</label>
+                            <input type="tel" id="PhoneNumber" name="PhoneNumber" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="EnrollmentDate" class="block text-sm font-medium text-gray-700">Enrollment Date</label>
+                                <input type="date" id="EnrollmentDate" name="EnrollmentDate" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                            </div>
+                            <div>
+                                <label for="Password" class="block text-sm font-medium text-gray-700">Password</label>
+                                <input type="password" id="Password" name="Password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                            </div>
+                        </div>
+                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="CourseID" class="block text-sm font-medium text-gray-700">Course ID</label>
+                                <input type="number" id="CourseID" name="CourseID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                            </div>
+                            <div>
+                                <label for="DepartmentID" class="block text-sm font-medium text-gray-700">Department ID</label>
+                                <input type="number" id="DepartmentID" name="DepartmentID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Add Student</button>
+                    </form>
+                </div>
+                
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6">All Students</h3>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Student rows injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Other Sections (Faculty, Courses, etc.) -->
+            <!-- These are hidden by default -->
+
+            <section id="faculty-section" class="hidden">
+                 <h2 class="text-3xl font-semibold text-gray-800 mb-6">Faculty Directory</h2>
+                 <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Hire Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="faculty-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                 </div>
+            </section>
+
+            <section id="courses-section" class="hidden">
+                <h2 class="text-3xl font-semibold text-gray-800 mb-6">Course Catalog</h2>
+                 <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                             <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Course Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Credits</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Dept ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="courses-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                 </div>
+            </section>
+            
+            <section id="departments-section" class="hidden">
+                <h2 class="text-3xl font-semibold text-gray-800 mb-6">Departments</h2>
+                <div id="add-department-form" class="bg-white p-8 rounded-lg shadow-md max-w-lg mb-8">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-6">Add New Department</h3>
+                    <form id="department-form" class="space-y-6">
+                        <div>
+                            <label for="DepartmentName" class="block text-sm font-medium text-gray-700">Department Name</label>
+                            <input type="text" id="DepartmentName" name="DepartmentName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Add Department</button>
+                    </form>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6">All Departments</h3>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Department Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="departments-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="subjects-section" class="hidden">
+                <h2 class="text-3xl font-semibold text-gray-800 mb-6">Subjects</h2>
+                 <div id="add-subject-form" class="bg-white p-8 rounded-lg shadow-md max-w-lg mb-8">
+                     <h3 class="text-2xl font-semibold text-gray-800 mb-6">Add New Subject</h3>
+                    <form id="subject-form" class="space-y-6">
+                        <div>
+                            <label for="SubjectName" class="block text-sm font-medium text-gray-700">Subject Name</label>
+                            <input type="text" id="SubjectName" name="SubjectName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="SubjectCode" class="block text-sm font-medium text-gray-700">Subject Code</label>
+                            <input type="text" id="SubjectCode" name="SubjectCode" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="CourseID" class="block text-sm font-medium text-gray-700">Course ID</label>
+                            <input type="number" id="sCourseID" name="CourseID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="FacultyID" class="block text-sm font-medium text-gray-700">Faculty ID</label>
+                            <input type="number" id="sFacultyID" name="FacultyID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Add Subject</button>
+                    </form>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6">All Subjects</h3>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Subject Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Code</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Course ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Faculty ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjects-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="examslist-section" class="hidden">
+                 <h2 class="text-3xl font-semibold text-gray-800 mb-6">Exams List</h2>
+                 <div id="add-exam-form" class="bg-white p-8 rounded-lg shadow-md max-w-lg mb-8">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-6">Add New Exam</h3>
+                    <form id="exam-form" class="space-y-6">
+                        <div>
+                            <label for="ExamName" class="block text-sm font-medium text-gray-700">Exam Name</label>
+                            <input type="text" id="ExamName" name="ExamName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="SubjectID" class="block text-sm font-medium text-gray-700">Subject ID</label>
+                            <input type="number" id="eSubjectID" name="SubjectID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="ExamDate" class="block text-sm font-medium text-gray-700">Exam Date</label>
+                            <input type="date" id="ExamDate" name="ExamDate" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                         <div>
+                            <label for="MaxMarks" class="block text-sm font-medium text-gray-700">Max Marks</label>
+                            <input type="number" id="MaxMarks" name="MaxMarks" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Add Exam</button>
+                    </form>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6">All Exams</h3>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Exam ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Exam Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Subject Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Max Marks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="examslist-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="examresults-section" class="hidden">
+                 <h2 class="text-3xl font-semibold text-gray-800 mb-6">Exam Results</h2>
+                <div id="add-exam-result-form" class="bg-white p-8 rounded-lg shadow-md max-w-lg mb-8">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-6">Add New Exam Result</h3>
+                    <form id="exam-result-form" class="space-y-6">
+                        <div>
+                            <label for="StudentID" class="block text-sm font-medium text-gray-700">Student ID</label>
+                            <input type="number" id="erStudentID" name="StudentID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="ExamID" class="block text-sm font-medium text-gray-700">Exam ID</label>
+                            <input type="number" id="erExamID" name="ExamID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="MarksObtained" class="block text-sm font-medium text-gray-700">Marks Obtained</label>
+                            <input type="number" id="MarksObtained" name="MarksObtained" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Add Exam Result</button>
+                    </form>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6">All Exam Results</h3>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Result ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Student Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Exam</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Marks</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Max Marks</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="examresults-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 
+    ================================================
+    MODALS (Pop-up Windows) for Editing
+    ================================================
+    -->
+
+    <!-- View Student Details Modal (NEW) -->
+    <div id="viewStudentModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-gray-600 bg-opacity-75">
+        <div class="flex items-center justify-center min-h-screen">
+            <div class="bg-white p-8 rounded-lg shadow-xl max-w-lg w-full">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6">Student Details</h3>
+                <div id="viewStudentDetails" class="space-y-4">
+                    <!-- Loading spinner -->
+                    <div id="viewStudentSpinner" class="text-center">
+                        <svg class="animate-spin h-8 w-8 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <p class="mt-2 text-gray-500">Loading details...</p>
+                    </div>
+                    <!-- Details content -->
+                    <div id="viewStudentContent" class="hidden space-y-4">
+                        <div class="grid grid-cols-3 gap-4">
+                            <span class="detail-label col-span-1">Name:</span>
+                            <span id="viewStudentName" class="detail-value col-span-2"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">
+                            <span class="detail-label col-span-1">Student ID:</span>
+                            <span id="viewStudentID" class="detail-value col-span-2"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">
+                            <span class="detail-label col-span-1">Email:</span>
+                            <span id="viewStudentEmail" class="detail-value col-span-2"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">
+                            <span class="detail-label col-span-1">Enrolled:</span>
+                            <span id="viewStudentEnrollment" class="detail-value col-span-2"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">
+                            <span class="detail-label col-span-1">Course:</span>
+                            <span id="viewStudentCourse" class="detail-value col-span-2"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">
+                            <span class="detail-label col-span-1">Department:</span>
+                            <span id="viewStudentDepartment" class="detail-value col-span-2"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end mt-8">
+                    <button type="button" id="closeViewStudent" class="py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Faculty Modal -->
+    <div id="editFacultyModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-gray-600 bg-opacity-75">
+        <div class="flex items-center justify-center min-h-screen">
+            <div class="bg-white p-8 rounded-lg shadow-xl max-w-lg w-full">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6">Edit Faculty</h3>
+                <form id="editFacultyForm" class="space-y-6">
+                    <input type="hidden" id="editFacultyID">
+                    <div>
+                        <label for="editFacultyFirstName" class="block text-sm font-medium text-gray-700">First Name</label>
+                        <input type="text" id="editFacultyFirstName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editFacultyLastName" class="block text-sm font-medium text-gray-700">Last Name</label>
+                        <input type="text" id="editFacultyLastName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editFacultyEmail" class="block text-sm font-medium text-gray-700">Email</label>
+                        <input type="email" id="editFacultyEmail" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editFacultyPhoneNumber" class="block text-sm font-medium text-gray-700">Phone</label>
+                        <input type="tel" id="editFacultyPhoneNumber" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editFacultyHireDate" class="block text-sm font-medium text-gray-700">Hire Date</label>
+                        <input type="date" id="editFacultyHireDate" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editFacultyDepartmentID" class="block text-sm font-medium text-gray-700">Department ID</label>
+                        <input type="number" id="editFacultyDepartmentID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editFacultyPassword" class="block text-sm font-medium text-gray-700">Password (optional)</label>
+                        <input type="password" id="editFacultyPassword" placeholder="Leave blank to keep unchanged" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="cancelEditFaculty" class="py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">Cancel</button>
+                        <button type="submit" class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Course Modal -->
+    <div id="editCourseModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-gray-600 bg-opacity-75">
+        <div class="flex items-center justify-center min-h-screen">
+            <div class="bg-white p-8 rounded-lg shadow-xl max-w-lg w-full">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6">Edit Course</h3>
+                <form id="editCourseForm" class="space-y-6">
+                    <input type="hidden" id="editCourseID">
+                    <div>
+                        <label for="editCourseName" class="block text-sm font-medium text-gray-700">Course Name</label>
+                        <input type="text" id="editCourseName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editCourseCredits" class="block text-sm font-medium text-gray-700">Credits</label>
+                        <input type="number" id="editCourseCredits" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editCourseDeptID" class="block text-sm font-medium text-gray-700">Department ID</label>
+                        <input type="number" id="editCourseDeptID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="cancelEditCourse" class="py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">Cancel</button>
+                        <button type="submit" class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Department Modal -->
+    <div id="editDepartmentModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-gray-600 bg-opacity-75">
+        <div class="flex items-center justify-center min-h-screen">
+            <div class="bg-white p-8 rounded-lg shadow-xl max-w-lg w-full">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6">Edit Department</h3>
+                <form id="editDepartmentForm" class="space-y-6">
+                    <input type="hidden" id="editDeptID">
+                    <div>
+                        <label for="editDeptName" class="block text-sm font-medium text-gray-700">Department Name</label>
+                        <input type="text" id="editDeptName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="cancelEditDepartment" class="py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">Cancel</button>
+                        <button type="submit" class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Subject Modal -->
+    <div id="editSubjectModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-gray-600 bg-opacity-75">
+        <div class="flex items-center justify-center min-h-screen">
+            <div class="bg-white p-8 rounded-lg shadow-xl max-w-lg w-full">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6">Edit Subject</h3>
+                <form id="editSubjectForm" class="space-y-6">
+                    <input type="hidden" id="editSubjectID">
+                    <div>
+                        <label for="editSubjectName" class="block text-sm font-medium text-gray-700">Subject Name</label>
+                        <input type="text" id="editSubjectName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editSubjectCode" class="block text-sm font-medium text-gray-700">Subject Code</label>
+                        <input type="text" id="editSubjectCode" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editSubjectCourseID" class="block text-sm font-medium text-gray-700">Course ID</label>
+                        <input type="number" id="editSubjectCourseID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editSubjectFacultyID" class="block text-sm font-medium text-gray-700">Faculty ID</label>
+                        <input type="number" id="editSubjectFacultyID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="cancelEditSubject" class="py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">Cancel</button>
+                        <button type="submit" class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Exam Result Modal -->
+    <div id="editExamResultModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-gray-600 bg-opacity-75">
+        <div class="flex items-center justify-center min-h-screen">
+            <div class="bg-white p-8 rounded-lg shadow-xl max-w-lg w-full">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6">Edit Exam Result</h3>
+                <form id="editExamResultForm" class="space-y-6">
+                    <input type="hidden" id="editResultID">
+                    <div>
+                        <label for="editExamResultStudentID" class="block text-sm font-medium text-gray-700">Student ID</label>
+                        <input type="number" id="editExamResultStudentID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editExamResultExamID" class="block text-sm font-medium text-gray-700">Exam ID</label>
+                        <input type="number" id="editExamResultExamID" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="editExamResultMarks" class="block text-sm font-medium text-gray-700">Marks Obtained</label>
+                        <input type="number" id="editExamResultMarks" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="cancelEditExamResult" class="py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">Cancel</button>
+                        <button type="submit" class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 
+    ================================================
+    JAVASCRIPT
+    ================================================
+    -->
+    <script>
+        // --- PRE-SCRIPT SECURITY ---
+        const loggedInUser = JSON.parse(localStorage.getItem('collegeUser'));
+        if (!loggedInUser || loggedInUser.role !== 'faculty') {
+            // This is a double-check. The one at the top is faster.
+            window.location.href = 'login.html';
+        }
+
+        // Base URL for your API
+        const API_URL = 'http://localhost:3000/api';
+
+        // --- DOM Elements ---
+        const sections = {
+            students: document.getElementById('students-section'),
+            faculty: document.getElementById('faculty-section'),
+            courses: document.getElementById('courses-section'),
+            departments: document.getElementById('departments-section'),
+            subjects: document.getElementById('subjects-section'),
+            examslist: document.getElementById('examslist-section'),
+            examresults: document.getElementById('examresults-section')
+        };
+        const navButtons = {
+            students: document.getElementById('nav-students'),
+            faculty: document.getElementById('nav-faculty'),
+            courses: document.getElementById('nav-courses'),
+            departments: document.getElementById('nav-departments'),
+            subjects: document.getElementById('nav-subjects'),
+            examslist: document.getElementById('nav-examslist'),
+            examresults: document.getElementById('nav-examresults')
+        };
+        const tableBodies = {
+            students: document.getElementById('students-table-body'),
+            faculty: document.getElementById('faculty-table-body'),
+            courses: document.getElementById('courses-table-body'),
+            departments: document.getElementById('departments-table-body'),
+            subjects: document.getElementById('subjects-table-body'),
+            examslist: document.getElementById('examslist-table-body'),
+            examresults: document.getElementById('examresults-table-body')
+        };
+        const addForms = {
+            students: document.getElementById('student-form'),
+            departments: document.getElementById('department-form'),
+            subjects: document.getElementById('subject-form'),
+            examslist: document.getElementById('exam-form'),
+            examresults: document.getElementById('exam-result-form')
+        };
+        const statusMessage = document.getElementById('status-message');
+        const logoutButton = document.getElementById('logout-button');
+        const userInfo = document.getElementById('user-info');
+
+        // --- Modals ---
+        const modals = {
+            faculty: {
+                modal: document.getElementById('editFacultyModal'),
+                form: document.getElementById('editFacultyForm'),
+                cancel: document.getElementById('cancelEditFaculty')
+            },
+            course: {
+                modal: document.getElementById('editCourseModal'),
+                form: document.getElementById('editCourseForm'),
+                cancel: document.getElementById('cancelEditCourse')
+            },
+            department: {
+                modal: document.getElementById('editDepartmentModal'),
+                form: document.getElementById('editDepartmentForm'),
+                cancel: document.getElementById('cancelEditDepartment')
+            },
+            subject: {
+                modal: document.getElementById('editSubjectModal'),
+                form: document.getElementById('editSubjectForm'),
+                cancel: document.getElementById('cancelEditSubject')
+            },
+            examresult: {
+                modal: document.getElementById('editExamResultModal'),
+                form: document.getElementById('editExamResultForm'),
+                cancel: document.getElementById('cancelEditExamResult')
+            },
+            // NEW VIEW STUDENT MODAL
+            viewStudent: {
+                modal: document.getElementById('viewStudentModal'),
+                content: document.getElementById('viewStudentContent'),
+                spinner: document.getElementById('viewStudentSpinner'),
+                cancel: document.getElementById('closeViewStudent')
+            }
+        };
+
+        // --- Utility Functions ---
+
+        function showStatus(message, isError = false) {
+            statusMessage.textContent = message;
+            statusMessage.className = `mb-4 p-4 rounded-md ${isError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`;
+            statusMessage.classList.remove('hidden');
+            setTimeout(() => statusMessage.classList.add('hidden'), 5000);
+        }
+
+        async function apiRequest(endpoint, method, body = null) {
+            const options = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (body) options.body = JSON.stringify(body);
+            try {
+                const response = await fetch(`${API_URL}${endpoint}`, options);
+                const isJson = response.headers.get('content-type')?.includes('application/json');
+                const data = isJson ? await response.json() : await response.text();
+                if (!response.ok) throw new Error(data.message || data || `HTTP error! status: ${response.status}`);
+                return data;
+            } catch (error) {
+                console.error(`Error with ${method} ${endpoint}:`, error.message);
+                showStatus(error.message, true);
+                throw error;
+            }
+        }
+
+        function showSection(sectionName) {
+            Object.values(sections).forEach(section => section.classList.add('hidden'));
+            Object.values(navButtons).forEach(button => {
+                button.classList.remove('nav-active');
+                button.classList.add('nav-inactive');
+            });
+            if (sections[sectionName]) sections[sectionName].classList.remove('hidden');
+            if (navButtons[sectionName]) {
+                navButtons[sectionName].classList.remove('nav-inactive');
+                navButtons[sectionName].classList.add('nav-active');
+            }
+            statusMessage.classList.add('hidden');
+        }
+
+        // --- Data Loading and Rendering ---
+
+        async function loadStudents() {
+            try {
+                const students = await apiRequest('/students', 'GET');
+                tableBodies.students.innerHTML = '';
+                if (students.length === 0) {
+                    tableBodies.students.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No students found.</td></tr>';
+                    return;
+                }
+                students.forEach(s => {
+                    const row = `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">${s.StudentID}</td>
+                            <td class="px-6 py-4">${s.FirstName} ${s.LastName}</td>
+                            <td class="px-6 py-4">${s.Email}</td>
+                            <td class="px-6 py-4">${s.PhoneNumber || 'N/A'}</td>
+                            <td class="px-6 py-4 text-sm font-medium">
+                                <button onclick="openViewStudentModal(${s.StudentID})" class="text-blue-600 hover:text-blue-900 mr-3">View</button>
+                                <button onclick="deleteRecord('students', ${s.StudentID}, '${s.FirstName} ${s.LastName}')" class="text-red-600 hover:text-red-900">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                    tableBodies.students.innerHTML += row;
+                });
+            } catch (error) {
+                tableBodies.students.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-red-500">Failed to load students.</td></tr>';
+            }
+        }
+
+        async function loadFaculty() {
+            try {
+                const faculty = await apiRequest('/faculty', 'GET');
+                tableBodies.faculty.innerHTML = '';
+                if (faculty.length === 0) {
+                    tableBodies.faculty.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No faculty found.</td></tr>';
+                    return;
+                }
+                faculty.forEach(f => {
+                    const hireDate = new Date(f.HireDate).toLocaleDateString();
+                    const row = `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">${f.FacultyID}</td>
+                            <td class="px-6 py-4">${f.FirstName} ${f.LastName}</td>
+                            <td class="px-6 py-4">${f.Email}</td>
+                            <td class="px-6 py-4">${hireDate}</td>
+                            <td class="px-6 py-4 text-sm font-medium">
+                                <button onclick='openEditFacultyModal(${JSON.stringify(f)})' class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
+                            </td>
+                        </tr>
+                    `;
+                    tableBodies.faculty.innerHTML += row;
+                });
+            } catch (error) {
+                tableBodies.faculty.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-red-500">Failed to load faculty.</td></tr>';
+            }
+        }
+
+        async function loadCourses() {
+            try {
+                const courses = await apiRequest('/courses', 'GET');
+                tableBodies.courses.innerHTML = '';
+                 if (courses.length === 0) {
+                     tableBodies.courses.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No courses found.</td></tr>';
+                    return;
+                }
+                courses.forEach(c => {
+                    const row = `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">${c.CourseID}</td>
+                            <td class="px-6 py-4">${c.CourseName}</td>
+                            <td class="px-6 py-4">${c.Credits}</td>
+                            <td class="px-6 py-4">${c.DepartmentID}</td>
+                            <td class="px-6 py-4 text-sm font-medium">
+                                <button onclick='openEditCourseModal(${JSON.stringify(c)})' class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
+                            </td>
+                        </tr>
+                    `;
+                    tableBodies.courses.innerHTML += row;
+                });
+            } catch (error) {
+                tableBodies.courses.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-red-500">Failed to load courses.</td></tr>';
+            }
+        }
+        
+        async function loadDepartments() {
+            try {
+                const depts = await apiRequest('/departments', 'GET');
+                tableBodies.departments.innerHTML = '';
+                 if (depts.length === 0) {
+                     tableBodies.departments.innerHTML = '<tr><td colspan="3" class="px-6 py-4 text-center text-gray-500">No departments found.</td></tr>';
+                    return;
+                }
+                depts.forEach(d => {
+                    const row = `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">${d.DepartmentID}</td>
+                            <td class="px-6 py-4">${d.DepartmentName}</td>
+                            <td class="px-6 py-4 text-sm font-medium">
+                                <button onclick='openEditDepartmentModal(${JSON.stringify(d)})' class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
+                                <button onclick="deleteRecord('departments', ${d.DepartmentID}, '${d.DepartmentName}')" class="text-red-600 hover:text-red-900">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                    tableBodies.departments.innerHTML += row;
+                });
+            } catch (error) {
+                tableBodies.departments.innerHTML = '<tr><td colspan="3" class="px-6 py-4 text-center text-red-500">Failed to load departments.</td></tr>';
+            }
+        }
+        
+        async function loadSubjects() {
+            try {
+                const subjects = await apiRequest('/subjects', 'GET');
+                tableBodies.subjects.innerHTML = '';
+                 if (subjects.length === 0) {
+                     tableBodies.subjects.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No subjects found.</td></tr>';
+                    return;
+                }
+                subjects.forEach(s => {
+                    const row = `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">${s.SubjectID}</td>
+                            <td class="px-6 py-4">${s.SubjectName}</td>
+                            <td class="px-6 py-4">${s.SubjectCode}</td>
+                            <td class="px-6 py-4">${s.CourseID}</td>
+                            <td class="px-6 py-4">${s.FacultyID}</td>
+                            <td class="px-6 py-4 text-sm font-medium">
+                                <button onclick='openEditSubjectModal(${JSON.stringify(s)})' class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
+                                <button onclick="deleteRecord('subjects', ${s.SubjectID}, '${s.SubjectName}')" class="text-red-600 hover:text-red-900">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                    tableBodies.subjects.innerHTML += row;
+                });
+            } catch (error) {
+                tableBodies.subjects.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-red-500">Failed to load subjects.</td></tr>';
+            }
+        }
+        
+        async function loadExamsList() {
+             try {
+                const exams = await apiRequest('/examslist', 'GET');
+                tableBodies.examslist.innerHTML = '';
+                 if (exams.length === 0) {
+                     tableBodies.examslist.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No exams found.</td></tr>';
+                    return;
+                }
+                exams.forEach(e => {
+                    const examDate = new Date(e.ExamDate).toLocaleDateString();
+                    const row = `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">${e.ExamID}</td>
+                            <td class="px-6 py-4">${e.ExamName}</td>
+                            <td class="px-6 py-4">${e.SubjectName}</td>
+                            <td class="px-6 py-4">${examDate}</td>
+                            <td class="px-6 py-4">${e.MaxMarks}</td>
+                        </tr>
+                    `;
+                    tableBodies.examslist.innerHTML += row;
+                });
+            } catch (error) {
+                tableBodies.examslist.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-red-500">Failed to load exams.</td></tr>';
+            }
+        }
+        
+        async function loadExamResults() {
+            try {
+                const results = await apiRequest('/examresults', 'GET');
+                tableBodies.examresults.innerHTML = '';
+                 if (results.length === 0) {
+                     tableBodies.examresults.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500">No exam results found.</td></tr>';
+                    return;
+                }
+                results.forEach(r => {
+                    const row = `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">${r.ResultID}</td>
+                            <td class="px-6 py-4">${r.StudentName} (ID: ${r.StudentID})</td>
+                            <td class="px-6 py-4">${r.SubjectName}</td>
+                            <td class="px-6 py-4">${r.ExamName} (ID: ${r.ExamID})</td>
+                            <td class="px-6 py-4">${r.MarksObtained}</td>
+                            <td class="px-6 py-4">${r.MaxMarks}</td>
+                            <td class="px-6 py-4 text-sm font-medium">
+                                <button onclick='openEditExamResultModal(${JSON.stringify(r)})' class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
+                                <button onclick="deleteRecord('examresults', ${r.ResultID}, 'Result ID ${r.ResultID}')" class="text-red-600 hover:text-red-900">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                    tableBodies.examresults.innerHTML += row;
+                });
+            } catch (error) {
+                tableBodies.examresults.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-red-500">Failed to load exam results.</td></tr>';
+            }
+        }
+
+        const loadFunctions = {
+            students: loadStudents,
+            faculty: loadFaculty,
+            courses: loadCourses,
+            departments: loadDepartments,
+            subjects: loadSubjects,
+            examslist: loadExamsList,
+            examresults: loadExamResults
+        };
+
+        // --- Event Handlers ---
+
+        logoutButton.addEventListener('click', () => {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        });
+
+        Object.keys(navButtons).forEach(name => {
+            navButtons[name].addEventListener('click', () => {
+                showSection(name);
+                if (loadFunctions[name]) loadFunctions[name]();
+            });
+        });
+
+        async function handleAddForm(event, entityName) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                await apiRequest(`/${entityName}`, 'POST', data);
+                showStatus(`${entityName} added successfully!`, false);
+                form.reset();
+                if (loadFunctions[entityName]) loadFunctions[entityName]();
+            } catch (error) { /* Handled by apiRequest */ }
+        }
+
+        Object.keys(addForms).forEach(name => {
+            if(addForms[name]) addForms[name].addEventListener('submit', (e) => handleAddForm(e, name));
+        });
+
+        async function deleteRecord(entityName, id, name) {
+            const confirmed = confirm(`Are you sure you want to delete ${name} (ID: ${id})? This is permanent.`);
+            if (confirmed) {
+                try {
+                    await apiRequest(`/${entityName}/${id}`, 'DELETE');
+                    showStatus(`${name} deleted successfully.`, false);
+                    if (loadFunctions[entityName]) loadFunctions[entityName]();
+                } catch (error) { /* Handled by apiRequest */ }
+            }
+        }
+
+        // --- Edit Modals Logic ---
+
+        // NEW: View Student Details Modal
+        async function openViewStudentModal(studentId) {
+            const modal = modals.viewStudent;
+            modal.modal.classList.remove('hidden');
+            modal.content.classList.add('hidden');
+            modal.spinner.classList.remove('hidden');
+
+            try {
+                const details = await apiRequest(`/student-details/${studentId}`, 'GET');
+                
+                document.getElementById('viewStudentName').textContent = `${details.FirstName} ${details.LastName}`;
+                document.getElementById('viewStudentID').textContent = details.StudentID;
+                document.getElementById('viewStudentEmail').textContent = details.Email;
+                document.getElementById('viewStudentEnrollment').textContent = new Date(details.EnrollmentDate).toLocaleDateString();
+                document.getElementById('viewStudentCourse').textContent = details.CourseName;
+                document.getElementById('viewStudentDepartment').textContent = details.DepartmentName;
+
+                modal.spinner.classList.add('hidden');
+                modal.content.classList.remove('hidden');
+            } catch (error) {
+                // error is already shown by showStatus
+                modal.modal.classList.add('hidden'); // just hide the modal on fail
+            }
+        }
+        modals.viewStudent.cancel.addEventListener('click', () => modals.viewStudent.modal.classList.add('hidden'));
+
+        // Edit Faculty
+        function openEditFacultyModal(faculty) {
+            modals.faculty.form.reset();
+            document.getElementById('editFacultyID').value = faculty.FacultyID;
+            document.getElementById('editFacultyFirstName').value = faculty.FirstName;
+            document.getElementById('editFacultyLastName').value = faculty.LastName;
+            document.getElementById('editFacultyEmail').value = faculty.Email;
+            document.getElementById('editFacultyPhoneNumber').value = faculty.PhoneNumber || '';
+            document.getElementById('editFacultyHireDate').value = new Date(faculty.HireDate).toISOString().split('T')[0];
+            document.getElementById('editFacultyDepartmentID').value = faculty.DepartmentID;
+            modals.faculty.modal.classList.remove('hidden');
+        }
+        modals.faculty.cancel.addEventListener('click', () => modals.faculty.modal.classList.add('hidden'));
+        modals.faculty.form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editFacultyID').value;
+            const data = {
+                FirstName: document.getElementById('editFacultyFirstName').value,
+                LastName: document.getElementById('editFacultyLastName').value,
+                Email: document.getElementById('editFacultyEmail').value,
+                PhoneNumber: document.getElementById('editFacultyPhoneNumber').value,
+                HireDate: document.getElementById('editFacultyHireDate').value,
+                DepartmentID: parseInt(document.getElementById('editFacultyDepartmentID').value, 10),
+                Password: document.getElementById('editFacultyPassword').value // Send password (empty string if unchanged)
+            };
+            try {
+                await apiRequest(`/faculty/${id}`, 'PUT', data);
+                showStatus('Faculty updated successfully!', false);
+                modals.faculty.modal.classList.add('hidden');
+                loadFaculty();
+            } catch (error) { /* Handled by apiRequest */ }
+        });
+
+        // Edit Course
+        function openEditCourseModal(course) {
+            modals.course.form.reset();
+            document.getElementById('editCourseID').value = course.CourseID;
+            document.getElementById('editCourseName').value = course.CourseName;
+            document.getElementById('editCourseCredits').value = course.Credits;
+            document.getElementById('editCourseDeptID').value = course.DepartmentID;
+            modals.course.modal.classList.remove('hidden');
+        }
+        modals.course.cancel.addEventListener('click', () => modals.course.modal.classList.add('hidden'));
+        modals.course.form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editCourseID').value;
+            const data = {
+                CourseName: document.getElementById('editCourseName').value,
+                Credits: parseInt(document.getElementById('editCourseCredits').value, 10),
+                DepartmentID: parseInt(document.getElementById('editCourseDeptID').value, 10)
+            };
+            try {
+                await apiRequest(`/courses/${id}`, 'PUT', data);
+                showStatus('Course updated successfully!', false);
+                modals.course.modal.classList.add('hidden');
+                loadCourses();
+            } catch (error) { /* Handled by apiRequest */ }
+        });
+
+        // Edit Department
+        function openEditDepartmentModal(dept) {
+            modals.department.form.reset();
+            document.getElementById('editDeptID').value = dept.DepartmentID;
+            document.getElementById('editDeptName').value = dept.DepartmentName;
+            modals.department.modal.classList.remove('hidden');
+        }
+        modals.department.cancel.addEventListener('click', () => modals.department.modal.classList.add('hidden'));
+        modals.department.form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editDeptID').value;
+            const data = { DepartmentName: document.getElementById('editDeptName').value };
+            try {
+                await apiRequest(`/departments/${id}`, 'PUT', data);
+                showStatus('Department updated successfully!', false);
+                modals.department.modal.classList.add('hidden');
+                loadDepartments();
+            } catch (error) { /* Handled by apiRequest */ }
+        });
+
+        // Edit Subject
+        function openEditSubjectModal(subject) {
+            modals.subject.form.reset();
+            document.getElementById('editSubjectID').value = subject.SubjectID;
+            document.getElementById('editSubjectName').value = subject.SubjectName;
+            document.getElementById('editSubjectCode').value = subject.SubjectCode;
+            document.getElementById('editSubjectCourseID').value = subject.CourseID;
+            document.getElementById('editSubjectFacultyID').value = subject.FacultyID;
+            modals.subject.modal.classList.remove('hidden');
+        }
+        modals.subject.cancel.addEventListener('click', () => modals.subject.modal.classList.add('hidden'));
+        modals.subject.form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editSubjectID').value;
+            const data = {
+                SubjectName: document.getElementById('editSubjectName').value,
+                SubjectCode: document.getElementById('editSubjectCode').value,
+                CourseID: parseInt(document.getElementById('editSubjectCourseID').value, 10),
+                FacultyID: parseInt(document.getElementById('editSubjectFacultyID').value, 10)
+            };
+            try {
+                await apiRequest(`/subjects/${id}`, 'PUT', data);
+                showStatus('Subject updated successfully!', false);
+                modals.subject.modal.classList.add('hidden');
+                loadSubjects();
+            } catch (error) { /* Handled by apiRequest */ }
+        });
+        
+        // Edit Exam Result
+        function openEditExamResultModal(result) {
+            modals.examresult.form.reset();
+            document.getElementById('editResultID').value = result.ResultID;
+            document.getElementById('editExamResultStudentID').value = result.StudentID;
+            document.getElementById('editExamResultExamID').value = result.ExamID;
+            document.getElementById('editExamResultMarks').value = result.MarksObtained;
+            modals.examresult.modal.classList.remove('hidden');
+        }
+        modals.examresult.cancel.addEventListener('click', () => modals.examresult.modal.classList.add('hidden'));
+        modals.examresult.form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editResultID').value; // ResultID
+            const data = {
+                StudentID: parseInt(document.getElementById('editExamResultStudentID').value, 10),
+                ExamID: parseInt(document.getElementById('editExamResultExamID').value, 10),
+                MarksObtained: parseInt(document.getElementById('editExamResultMarks').value, 10)
+            };
+            try {
+                await apiRequest(`/examresults/${id}`, 'PUT', data);
+                showStatus('Exam result updated successfully!', false);
+                modals.examresult.modal.classList.add('hidden');
+                loadExamResults();
+            } catch (error) { /* Handled by apiRequest */ }
+        });
+
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (loggedInUser) {
+                userInfo.textContent = `Welcome, ${loggedInUser.name} (Faculty ID: ${loggedInUser.id})`;
+                showSection('students');
+                loadStudents();
+            }
+        });
+
+        // --- Make functions globally accessible ---
+        window.deleteRecord = deleteRecord;
+        window.openViewStudentModal = openViewStudentModal; // NEW
+        window.openEditFacultyModal = openEditFacultyModal;
+        window.openEditCourseModal = openEditCourseModal;
+        window.openEditDepartmentModal = openEditDepartmentModal;
+        window.openEditSubjectModal = openEditSubjectModal;
+        window.openEditExamResultModal = openEditExamResultModal;
+
+    </script>
+</body>
+</html>
+

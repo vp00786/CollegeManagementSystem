@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Grades</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Table header style */
+        .th { padding: 12px 16px; text-align: left; font-size: 0.75rem; font-weight: 500; color: #6b7280; /* gray-500 */ text-transform: uppercase; letter-spacing: 0.05em; background-color: #f9fafb; /* gray-50 */ }
+        /* Table data cell style */
+        .td { padding: 12px 16px; white-space: nowrap; font-size: 0.875rem; color: #1f2937; /* gray-900 */ }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Security Check: This script runs first -->
+    <script>
+        // --- SECURITY CHECK ---
+        const user = JSON.parse(localStorage.getItem('collegeUser'));
+        if (!user || user.role !== 'student') {
+            // If not logged in as a student, redirect to login
+            console.warn('Access Denied. Redirecting to login.');
+            window.location.href = 'login.html';
+        }
+    </script>
+
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-800 text-white p-6 shadow-lg flex flex-col">
+            <h1 class="text-2xl font-bold mb-4 text-indigo-400">College Portal</h1>
+            <div id="user-info" class="mb-8 text-sm text-gray-300">
+                <!-- Username will be inserted by JS -->
+            </div>
+            <nav class="flex-1">
+                <ul class="space-y-4">
+                    <li>
+                        <button class="w-full text-left py-2 px-4 rounded-lg bg-indigo-600 text-white">
+                            My Grades
+                        </button>
+                    </li>
+                    <!-- You could add more student links here, e.g., "My Courses" -->
+                </ul>
+            </nav>
+            <button id="logout-button" class="w-full text-left py-2 px-4 rounded-lg text-red-400 hover:bg-red-700 hover:text-white">
+                Logout
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-10 overflow-auto">
+            <h2 class="text-3xl font-semibold text-gray-800 mb-6">My Grades</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="th">Subject</th>
+                                <th class="th">Exam</th>
+                                <th class="th">Marks Obtained</th>
+                                <th class="th">Max Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="grades-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Grades will be injected by JavaScript -->
+                            <tr>
+                                <td colspan="4" class="td text-center text-gray-500">Loading grades...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Get user info from storage
+        const loggedInUser = JSON.parse(localStorage.getItem('collegeUser'));
+        const API_URL = 'http://localhost:3000/api';
+
+        const gradesTableBody = document.getElementById('grades-table-body');
+        const userInfo = document.getElementById('user-info');
+        const logoutButton = document.getElementById('logout-button');
+
+        // Logout
+        logoutButton.addEventListener('click', () => {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        });
+
+        // Load grades
+        async function loadMyGrades() {
+            // First, check if user exists before trying to fetch
+            if (!loggedInUser) return; 
+
+            try {
+                // Fetch grades from the new, secure endpoint using the logged-in user's ID
+                const grades = await fetch(`${API_URL}/my-grades/${loggedInUser.id}`).then(res => res.json());
+
+                gradesTableBody.innerHTML = ''; // Clear loading message
+
+                if (!grades || grades.length === 0) {
+                    gradesTableBody.innerHTML = '<tr><td colspan="4" class="td text-center text-gray-500">No grades found.</td></tr>';
+                    return;
+                }
+
+                grades.forEach(grade => {
+                    const row = `
+                        <tr>
+                            <td class="td">${grade.SubjectName}</td>
+                            <td class="td">${grade.ExamName}</td>
+                            <td class="td">${grade.MarksObtained}</td>
+                            <td class="td">${grade.MaxMarks}</td>
+                        </tr>
+                    `;
+                    gradesTableBody.innerHTML += row;
+                });
+
+            } catch (error) {
+                console.error('Error loading grades:', error);
+                gradesTableBody.innerHTML = '<tr><td colspan="4" class="td text-center text-red-500">Failed to load grades.</td></tr>';
+            }
+        }
+
+        // Initial Page Load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (loggedInUser) {
+                // Set welcome message
+                userInfo.textContent = `Welcome, ${loggedInUser.name} (ID: ${loggedInUser.id})`;
+                // Load grades
+                loadMyGrades();
+            }
+        });
+    </script>
+</body>
+</html>
+
